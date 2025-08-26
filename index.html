@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caça-Palavras</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="container">
+    <h1>Jogo de Caça-Palavras</h1>
+
+    <div class="word-search">
+      <table id="grid">
+        <tbody>
+          <!-- A grade será gerada via JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="word-list">
+      <h2>Palavras para encontrar:</h2>
+      <ul id="word-list">
+        <li>CAÇAPA</li>
+        <li>ROSAS</li>
+        <li>MALADO</li>
+        <li>FLORES</li>
+        <li>SOLAR</li>
+        <li>LINDAS</li>
+        <li>ROMA</li>
+        <li>AMOR</li>
+        <li>PAZ</li>
+        <li>LUZ</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const gridSize = 10;
+    const palavras = ["CAÇAPA", "ROSAS", "MALADO", "FLORES", "SOLAR", "LINDAS", "ROMA", "AMOR", "PAZ", "LUZ"];
+    const grid = [];
+    const tbody = document.querySelector("#grid tbody");
+
+    // Inicializa a grade com letras aleatórias
+    function gerarLetraAleatoria() {
+      const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      return letras[Math.floor(Math.random() * letras.length)];
+    }
+
+    function inicializarGrid() {
+      for (let i = 0; i < gridSize; i++) {
+        grid[i] = [];
+        for (let j = 0; j < gridSize; j++) {
+          grid[i][j] = "";
+        }
+      }
+    }
+
+    function inserirPalavra(palavra) {
+      const direcoes = [
+        { x: 1, y: 0 },  // horizontal
+        { x: 0, y: 1 },  // vertical
+        { x: 1, y: 1 },  // diagonal
+      ];
+
+      let colocado = false;
+
+      while (!colocado) {
+        const direcao = direcoes[Math.floor(Math.random() * direcoes.length)];
+        const maxX = gridSize - (direcao.x * palavra.length);
+        const maxY = gridSize - (direcao.y * palavra.length);
+        const startX = Math.floor(Math.random() * (maxX + 1));
+        const startY = Math.floor(Math.random() * (maxY + 1));
+
+        let podeColocar = true;
+        for (let i = 0; i < palavra.length; i++) {
+          const x = startX + direcao.x * i;
+          const y = startY + direcao.y * i;
+          if (grid[y][x] && grid[y][x] !== palavra[i]) {
+            podeColocar = false;
+            break;
+          }
+        }
+
+        if (podeColocar) {
+          for (let i = 0; i < palavra.length; i++) {
+            const x = startX + direcao.x * i;
+            const y = startY + direcao.y * i;
+            grid[y][x] = palavra[i];
+          }
+          colocado = true;
+        }
+      }
+    }
+
+    function preencherGrid() {
+      for (let i = 0; i < gridSize; i++) {
+        const row = document.createElement("tr");
+        for (let j = 0; j < gridSize; j++) {
+          const cell = document.createElement("td");
+          if (!grid[i][j]) {
+            grid[i][j] = gerarLetraAleatoria();
+          }
+          cell.textContent = grid[i][j];
+          row.appendChild(cell);
+        }
+        tbody.appendChild(row);
+      }
+    }
+
+    // Interatividade
+    const selectedCells = [];
+
+    document.getElementById("grid").addEventListener("click", function (e) {
+      const cell = e.target;
+
+      if (cell.tagName.toLowerCase() !== "td") return;
+
+      cell.classList.toggle("selected");
+
+      const row = cell.parentElement.rowIndex;
+      const col = cell.cellIndex;
+      const letter = cell.textContent;
+
+      const cellData = { row, col, letter };
+
+      const index = selectedCells.findIndex(
+        c => c.row === row && c.col === col
+      );
+
+      if (index > -1) {
+        selectedCells.splice(index, 1);
+      } else {
+        selectedCells.push(cellData);
+      }
+
+      const palavraFormada = selectedCells.map(c => c.letter).join("");
+      console.log("Palavra:", palavraFormada);
+    });
+
+    // Monta o jogo
+    inicializarGrid();
+    palavras.forEach(p => inserirPalavra(p.toUpperCase()));
+    preencherGrid();
+  </script>
+</body>
+</html>
